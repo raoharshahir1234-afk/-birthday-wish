@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Birthday Special!</title>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      color: #333;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Floating Balloons */
+    .balloon {
+      position: fixed;
+      bottom: -100px;
+      font-size: 2.5rem;
+      animation: floatUp 8s linear infinite;
+      z-index: 1;
+      opacity: 0.8;
+      pointer-events: none;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(-120vh) rotate(20deg); opacity: 0; }
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      padding: 30px 20px;
+      border-radius: 24px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+      max-width: 550px;
+      width: 100%;
+      text-align: center;
+      z-index: 2;
+      margin: auto 0;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      color: #d81b60;
+      margin-bottom: 8px;
+    }
+
+    .music-bar {
+      margin-bottom: 20px;
+    }
+
+    .btn {
+      background: linear-gradient(45deg, #ff4081, #ff6e40);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(255, 64, 129, 0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+      margin: 5px;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(255, 64, 129, 0.5);
+    }
+
+    /* Polaroid Photo Frame */
+    .polaroid {
+      background: white;
+      padding: 12px 12px 25px 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      border-radius: 6px;
+      display: inline-block;
+      margin: 15px 0;
+      transform: rotate(-2deg);
+      transition: transform 0.3s ease;
+      max-width: 280px;
+      cursor: pointer;
+    }
+
+    .polaroid:hover {
+      transform: rotate(0deg) scale(1.03);
+    }
+
+    .polaroid img {
+      width: 100%;
+      height: 240px;
+      object-fit: cover;
+      border-radius: 4px;
+    }
+
+    .polaroid-caption {
+      margin-top: 10px;
+      font-weight: 600;
+      color: #555;
+      font-size: 0.95rem;
+    }
+
+    .gift-box {
+      font-size: 4.5rem;
+      cursor: pointer;
+      display: inline-block;
+      transition: transform 0.2s;
+      user-select: none;
+      margin: 10px 0;
+    }
+
+    .gift-box:hover {
+      transform: scale(1.15) rotate(6deg);
+    }
+
+    #surpriseMessage {
+      display: none;
+      margin-top: 15px;
+      padding: 15px;
+      border-radius: 12px;
+      background-color: #fff8e1;
+      border: 2px dashed #ffb300;
+      font-size: 1.05rem;
+      color: #bf360c;
+    }
+
+    .cake-section {
+      margin-top: 20px;
+      border-top: 1px solid #eee;
+      padding-top: 15px;
+    }
+
+    .cake-display {
+      font-size: 2.2rem;
+      letter-spacing: 4px;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Balloons Container -->
+  <div id="balloon-container"></div>
+
+  <div class="container">
+    <h1>🎉 Happy Birthday, Dost! 🎂</h1>
+    <p style="color: #666; margin-bottom: 12px;">तुम्हारा खास दिन, खास अंदाज़ में!</p>
+
+    <!-- Music Player -->
+    <div class="music-bar">
+      <button class="btn" onclick="playBirthdayTune()">🎵 Birthday Music बजाओ</button>
+    </div>
+
+    <!-- Polaroid Gallery -->
+    <div class="polaroid" onclick="nextPhoto()">
+      <img id="photoDisplay" src="https://images.unsplash.com/photo-1513151233558-d860c5398176?w=500" alt="Birthday Memory">
+      <div class="polaroid-caption" id="photoCaption">📸 यादें (अगली फोटो के लिए क्लिक करें)</div>
+    </div>
+
+    <!-- Interactive Gift Box -->
+    <div>
+      <div class="gift-box" onclick="openGift()" title="गिफ्ट खोलने के लिए क्लिक करें">🎁</div>
+      <p style="font-size: 0.85rem; color: #777;">(गिफ्ट बॉक्स पर क्लिक करके सरप्राइज देखो)</p>
+    </div>
+
+    <!-- Secret Message -->
+    <div id="surpriseMessage">
+      🌟 <strong>जन्मदिन बहुत-बहुत मुबारक!</strong><br>
+      दुआ है कि तुम्हारे सारे सपने पूरे हों (और पार्टी का बिल तुम ही भरो 😉🍕)!
+    </div>
+
+    <!-- Cake Cutting Section -->
+    <div class="cake-section">
+      <div class="cake-display" id="cakeEmoji">🍰 🍰 🍰 🍰</div>
+      <button class="btn" onclick="eatCake()">Cake Khao 🍴</button>
+      <button class="btn" onclick="blastConfetti()">Confetti Blast 🎊</button>
+    </div>
+  </div>
+
+  <script>
+    // Confetti on load
+    window.onload = () => {
+      blastConfetti();
+      generateBalloons();
+    };
+
+    function blastConfetti() {
+      confetti({
+        particleCount: 100,
+        spread: 70,
+        origin: { y: 0.6 }
+      });
+    }
+
+    // Photo Gallery Data
+    const photos = [
+      { src: "https://images.unsplash.com/photo-1513151233558-d860c5398176?w=500", caption: "🥳 Party Time!" },
+      { src: "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=500", caption: "🎈 Best Memories!" },
+      { src: "https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=500", caption: "🎂 Cake Lover!" }
+    ];
+    let photoIndex = 0;
+
+    function nextPhoto() {
+      photoIndex = (photoIndex + 1) % photos.length;
+      document.getElementById('photoDisplay').src = photos[photoIndex].src;
+      document.getElementById('photoCaption').innerText = photos[photoIndex].caption;
+      blastConfetti();
+    }
+
+    // Gift Box
+    function openGift() {
+      blastConfetti();
+      document.getElementById('surpriseMessage').style.display = 'block';
+      playBirthdayTune();
+    }
+
+    // Cake Section
+    let cakeCount = 4;
+    function eatCake() {
+      if (cakeCount > 0) {
+        cakeCount--;
+        let cakes = "";
+        for (let i = 0; i < cakeCount; i++) cakes += "🍰 ";
+        document.getElementById('cakeEmoji').innerText = cakes || "पेट भर गया! 😋";
+        confetti({ particleCount: 30, spread: 50 });
+      } else {
+        alert("सारा केक खत्म! अब रियल पार्टी चाहिए! 🥳");
+      }
+    }
+
+    // Floating Balloons generator
+    function generateBalloons() {
+      const balloonContainer = document.getElementById('balloon-container');
+      const emojis = ['🎈', '✨', '🎉', '💖', '🎂'];
+      for (let i = 0; i < 15; i++) {
+        const balloon = document.createElement('div');
+        balloon.className = 'balloon';
+        balloon.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+        balloon.style.left = Math.random() * 100 + 'vw';
+        balloon.style.animationDuration = (5 + Math.random() * 6) + 's';
+        balloon.style.animationDelay = (Math.random() * 5) + 's';
+        balloonContainer.appendChild(balloon);
+      }
+    }
+
+    // Built-in Synthesizer Birthday Tune (No external MP3 needed)
+    function playBirthdayTune() {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      const ctx = new AudioContext();
+      
+      const notes = [
+        { f: 261.63, d: 0.3 }, { f: 261.63, d: 0.3 }, { f: 293.66, d: 0.6 },
+        { f: 261.63, d: 0.6 }, { f: 349.23, d: 0.6 }, { f: 329.63, d: 1.0 },
+        { f: 261.63, d: 0.3 }, { f: 261.63, d: 0.3 }, { f: 293.66, d: 0.6 },
+        { f: 261.63, d: 0.6 }, { f: 392.00, d: 0.6 }, { f: 349.23, d: 1.0 }
+      ];
+
+      let time = ctx.currentTime;
+      notes.forEach(note => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = note.f;
+        
+        gain.gain.setValueAtTime(0.2, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + note.d);
+        
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        
+        osc.start(time);
+        osc.stop(time + note.d);
+        time += note.d + 0.05;
+      });
+    }
+  </script>
+</body>
+</html>
